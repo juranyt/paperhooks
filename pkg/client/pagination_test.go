@@ -85,6 +85,50 @@ func TestPageTokenEncodeValues(t *testing.T) {
 	}
 }
 
+func TestListOptionsPageSizeEncodeValues(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		input      ListOptions
+		wantValues url.Values
+	}{
+		{
+			name: "custom page size",
+			input: ListOptions{
+				PageSize: 2000,
+			},
+			wantValues: url.Values{
+				"page":      []string{"1"},
+				"page_size": []string{"2000"},
+			},
+		},
+		{
+			name: "custom page and page size",
+			input: ListOptions{
+				Page:     &PageToken{number: 3},
+				PageSize: 500,
+			},
+			wantValues: url.Values{
+				"page":      []string{"3"},
+				"page_size": []string{"500"},
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			values, err := query.Values(struct {
+				ListOptions
+			}{tc.input})
+
+			if err != nil {
+				t.Errorf("Encoding values failed: %v", err)
+			}
+
+			if diff := cmp.Diff(tc.wantValues, values, cmpopts.EquateEmpty()); diff != "" {
+				t.Errorf("Values diff (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
 func TestPageTokenFromURL(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
