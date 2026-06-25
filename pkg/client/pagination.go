@@ -47,7 +47,9 @@ func (t *PageToken) EncodeValues(_ string, v *url.Values) error {
 
 	// The page size is always set in the URL to never rely on the server's
 	// default.
-	v.Set("page_size", strconv.FormatUint(uint64(size), 10))
+	if v.Get("page_size") == "" {
+		v.Set("page_size", strconv.FormatUint(uint64(size), 10))
+	}
 
 	return nil
 }
@@ -90,5 +92,8 @@ func pageTokenFromURL(raw string) (*PageToken, error) {
 }
 
 type ListOptions struct {
-	Page *PageToken
+	// PageSize controls the number of items requested for a page. If unset,
+	// the client requests a conservative default page size.
+	PageSize int `url:"page_size,omitempty"`
+	Page     *PageToken
 }
